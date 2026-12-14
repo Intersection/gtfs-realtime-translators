@@ -32,10 +32,11 @@ def test_njt_data(njt_rail):
 
     intersection_trip_update = trip_update.Extensions[intersection_gtfs_realtime.intersection_trip_update]
     assert intersection_trip_update.headsign == 'New York'
-    assert intersection_trip_update.route_short_name == 'NEC'
-    assert intersection_trip_update.route_long_name == 'Northeast Corridor Line'
-    assert intersection_trip_update.route_color == 'black'
-    assert intersection_trip_update.route_text_color == 'white'
+    # Route name/colors are only populated for Amtrak trains
+    assert intersection_trip_update.route_short_name == ''
+    assert intersection_trip_update.route_long_name == ''
+    assert intersection_trip_update.route_color == ''
+    assert intersection_trip_update.route_text_color == ''
     assert intersection_trip_update.block_id == '3154'
     assert intersection_trip_update.agency_timezone == 'America/New_York'
     assert intersection_trip_update.custom_status == ''
