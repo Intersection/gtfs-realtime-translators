@@ -1,5 +1,4 @@
 import json
-import pendulum
 
 from gtfs_realtime_translators.factories import FeedMessage, TripUpdate
 
@@ -152,12 +151,6 @@ class PathRailNewGtfsRealtimeTranslator:
         return FeedMessage.create(entities=entities)
 
     @classmethod
-    def __to_unix_time(cls, time):
-        datetime = int(pendulum.from_format(
-            time, 'HH:mm').in_tz(cls.TIMEZONE).timestamp())
-        return datetime
-
-    @classmethod
     def __route_lookup(cls, service_id, station_shortkey, track_id,
                        destination):
         service_mapping = cls.SERVICE_LOOKUP.get(str(service_id))
@@ -201,13 +194,11 @@ class PathRailNewGtfsRealtimeTranslator:
                 for idx, train in enumerate(trains):
                     if not train.get('trainId'):
                         continue
-                    train_info = train.get('trainId').split('_')
                     service_id = train.get('service')
                     if cls.__is_grey_train(service_id):
                         continue
                     destination = train.get('destination')
                     arrival_time = train.get('depArrTime')
-                    scheduled_arrival_time = cls.__to_unix_time(train_info[0])
                     arrival_data = cls.__route_lookup(
                         service_id, station_shortkey, track_id, destination)
                     if cls.__should_skip_update(arrival_data):
@@ -216,8 +207,6 @@ class PathRailNewGtfsRealtimeTranslator:
                         entity_id=train.get('trainId').strip(),
                         departure_time=arrival_time,
                         arrival_time=arrival_time,
-                        scheduled_arrival_time=scheduled_arrival_time,
-                        scheduled_departure_time=scheduled_arrival_time,
                         track=track_id,
                         route_id=arrival_data.get(
                             'route_id'),
