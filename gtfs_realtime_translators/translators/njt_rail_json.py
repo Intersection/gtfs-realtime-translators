@@ -1,4 +1,5 @@
 import pendulum
+from google.transit import gtfs_realtime_pb2 as gtfs_realtime
 
 from gtfs_realtime_translators.factories import FeedMessage, TripUpdate
 import json
@@ -71,6 +72,9 @@ class NjtRailJsonGtfsRealtimeTranslator:
                     scheduled_departure_time = int(scheduled_datetime.timestamp())
                     custom_status = item['STATUS']
                     route_icon = cls.__get_route_icon(headsign)
+                    schedule_relationship = None
+                    if cls.is_canceled(item):
+                        schedule_relationship = gtfs_realtime.TripDescriptor.CANCELED
 
                     trip_update = TripUpdate.create(entity_id=str(index + 1),
                                                     departure_time=departure_time,
@@ -89,10 +93,16 @@ class NjtRailJsonGtfsRealtimeTranslator:
                                                     block_id=block_id,
                                                     agency_timezone=cls.TIMEZONE,
                                                     custom_status=custom_status,
-                                                    route_icon=route_icon)
+                                                    route_icon=route_icon,
+                                                    schedule_relationship=schedule_relationship)
                     trip_updates.append(trip_update)
 
         return trip_updates
+
+    @classmethod
+    def is_canceled(cls, item):
+        train_status = str(item.get('STATUS') or '')
+        return 'cancel' in train_status.lower()
 
     @classmethod
     def __get_route_id(cls, data, origin_and_destination):

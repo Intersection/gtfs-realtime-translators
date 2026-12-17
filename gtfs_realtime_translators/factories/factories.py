@@ -68,6 +68,9 @@ class TripUpdate:
         trip_descriptor = gtfs_realtime.TripDescriptor(trip_id=trip_id,
                                                        route_id=route_id,
                                                        direction_id=direction_id)
+        schedule_relationship = kwargs.get('schedule_relationship', None)
+        if schedule_relationship is not None:
+            trip_descriptor.schedule_relationship = schedule_relationship
 
         stop_time_update = gtfs_realtime.TripUpdate.StopTimeUpdate(arrival=arrival,
                                                                    departure=departure,
